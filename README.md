@@ -191,10 +191,19 @@ no number, seed or protocol depends on a path.
   (default `$CV4_PROJECT/data/Project4.zip`).
 - **Auxiliary launchers** (`phase1_trial/`, `phase2_helpers/`, `phase3_explore/`,
   `phase3_geometry/`, `phase3_recheck/`, `video_preview/`, `truck_protocol/`)
-  were run on the course cluster. Their HPC home prefix is configurable via
-  `AIAA3201_HPC_ROOT` (default `/hpc/home/aiaa3201_001`); set it to your cluster
-  home, or edit the launcher to your local layout. The directory names inside
-  these launchers reflect the original HPC layout.
+  were run on the course cluster and keep the original HPC *directory names*
+  hard-coded (only the home prefix was parameterized). For example
+  `phase2_helpers/runtime_env.sh` builds
+  `${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase2`, so overriding
+  `AIAA3201_HPC_ROOT=/mnt/data` yields `/mnt/data/aiaa3201_phase2` rather than
+  pointing inside this repo. These scripts do not affect any number, seed or
+  result; they are the cluster submission wrappers. To reproduce one end-to-end,
+  either (a) mirror the same subdirectory names under a new root and set
+  `AIAA3201_HPC_ROOT` to it, or (b) edit the launcher's subdirectory paths to
+  your layout. The expected top-level names are `aiaa3201_phase1`,
+  `aiaa3201_phase2`, `aiaa3201_phase3_explore_20261117`,
+  `aiaa3201_phase3_geometry_20261117`, `aiaa3201_phase3_geometry_recheck_20261118`,
+  and `xingjian/project4`.
 - `baseline/teammate/smoke_driver.py` and `evaluate_run.py` are **templates**:
   `scripts/part2_train.py` and `scripts/evaluate_existing.sh` rewrite their root
   to the repository root (`CV4_ROOT`) at run time, so the Part 2 evaluation path
