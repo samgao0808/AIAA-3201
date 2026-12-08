@@ -1,18 +1,47 @@
 #!/usr/bin/env bash
-# Source this file inside a jsub GPU job.
-ROOT=/hpc/home/aiaa3201_001/aiaa3201_phase2
-BASE=/hpc/home/aiaa3201_001/aiaa3201_phase1
-ENV="$ROOT/envs/i3dgs"
-COMPILER="$BASE/envs/gcc11"
-if ! type module >/dev/null 2>&1; then source /etc/profile; fi
-module purge
-module load cuda-11.8
+# Source this file inside a GPU job. All locations are configurable so the
+# release is portable; defaults resolve relative to the repository root.
+# Override before sourcing to match a cluster layout:
+#   CV4_ROOT         repository root (default: derived from this file)
+#   CV4_BASE         auxiliary environment root (default: $CV4_ROOT)
+#   CV4_ENV          i3dgs Python env prefix (default: $CV4_ROOT/envs/i3dgs)
+#   CV4_COMPILER     compiler prefix (default: $CV4_BASE/envs/gcc11)
+#   CV4_CUDA_MODULE  CUDA environment module (default: cuda-11.8; empty skips)
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+ROOT=${CV4_ROOT:-$(cd "$HERE/../.." && pwd)}
+BASE=${CV4_BASE:-$ROOT}
+ENV=${CV4_ENV:-$ROOT/envs/i3dgs}
+COMPILER=${CV4_COMPILER:-$BASE/envs/gcc11}
+CUDA_MODULE=${CV4_CUDA_MODULE-cuda-11.8}
+# Load the login-shell profile only when no module system is present, so that
+# `module` becomes available where the cluster provides it through /etc/profile.
+# /etc/profile is not written for `set -u`, so relax it while sourcing.
+if ! type module >/dev/null 2>&1 && [[ -f /etc/profile ]]; then
+  __had_u=0
+  case $- in *u*) __had_u=1; set +u ;; esac
+  source /etc/profile || true
+  [[ $__had_u == 1 ]] && set -u
+  unset __had_u
+fi
+# Load the CUDA module only when an environment-module system is available.
+if [[ -n "$CUDA_MODULE" ]] && type module >/dev/null 2>&1; then
+  module purge
+  module load "$CUDA_MODULE"
+fi
 export CUDA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v nvcc)")")")"
-export CC="$COMPILER/bin/x86_64-conda-linux-gnu-gcc"
-export CXX="$COMPILER/bin/x86_64-conda-linux-gnu-g++"
+# Use the pinned compiler prefix when present; otherwise the system compiler.
+if [[ -x "$COMPILER/bin/x86_64-conda-linux-gnu-gcc" ]]; then
+  export CC="$COMPILER/bin/x86_64-conda-linux-gnu-gcc"
+  export CXX="$COMPILER/bin/x86_64-conda-linux-gnu-g++"
+  export PATH="$ENV/bin:$COMPILER/bin:$CUDA_HOME/bin:$PATH"
+  export LD_LIBRARY_PATH="$ENV/lib:$COMPILER/lib:$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
+else
+  export CC="${CC:-$(command -v gcc)}"
+  export CXX="${CXX:-$(command -v g++)}"
+  export PATH="$ENV/bin:$CUDA_HOME/bin:$PATH"
+  export LD_LIBRARY_PATH="$ENV/lib:$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
+fi
 export CUDAHOSTCXX="$CXX"
-export PATH="$ENV/bin:$COMPILER/bin:$CUDA_HOME/bin:$PATH"
-export LD_LIBRARY_PATH="$ENV/lib:$COMPILER/lib:$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
 export TORCH_HOME="$ROOT/cache/torch"
 export HF_HOME="$ROOT/cache/huggingface"
 export HF_HUB_OFFLINE=1

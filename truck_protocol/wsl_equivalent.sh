@@ -16,14 +16,15 @@ export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 MAX_JOBS=4
 cd "$run"
 case "${1:?preflight or formal}" in
   preflight)
-    "$py" - "$proj" <<'PY'
+    # Unquoted heredoc delimiter so AIAA3201_HPC_ROOT expands in the patcher below.
+    "$py" - "$proj" <<PY
 from pathlib import Path
 import sys,torch
 print("PyTorch",torch.__version__,"CUDA",torch.version.cuda,torch.cuda.get_device_name(),flush=True)
 for name in ("geometry_prior.py","eval_audited.py"):
     p=Path("scripts")/name
     src=p.read_text()
-    old="/hpc/home/aiaa3201_001/xingjian/project4"
+    old="${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/xingjian/project4"
     if old in src:
         p.write_text(src.replace(old,sys.argv[1]))
     assert sys.argv[1] in p.read_text()

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Source this file inside a jsub GPU job.
-ROOT=/hpc/home/aiaa3201_001/aiaa3201_phase2
-BASE=/hpc/home/aiaa3201_001/aiaa3201_phase1
+ROOT=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase2
+BASE=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase1
 ENV="$ROOT/envs/i3dgs"
 COMPILER="$BASE/envs/gcc11"
 if ! type module >/dev/null 2>&1; then source /etc/profile; fi

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root=/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_recheck_20261118
-orig=/hpc/home/aiaa3201_001/xingjian/project4
-old=/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_20261117
+root=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_geometry_recheck_20261118
+orig=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/xingjian/project4
+old=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_geometry_20261117
 split=$orig/runs/part2_Dl3dv-2_split_v1
 base=$orig/runs/part3_Dl3dv-2_base_20261114/sparse/continued
 run=$root/runs/v1

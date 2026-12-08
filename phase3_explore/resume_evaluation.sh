@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root=/hpc/home/aiaa3201_001/aiaa3201_phase3_explore_20261117
-orig=/hpc/home/aiaa3201_001/xingjian/project4
+root=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_explore_20261117
+orig=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/xingjian/project4
 source "$orig/baseline/teammate/runtime_env.sh"
 export PYTHONDONTWRITEBYTECODE=1
 work=$(mktemp -d "${TMPDIR:-/tmp}/anchor-eval.XXXXXX")

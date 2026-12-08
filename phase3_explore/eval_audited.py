@@ -12,7 +12,9 @@ from PIL import Image
 import torch
 import torch.nn.functional as F
 
-root = Path('/hpc/home/aiaa3201_001/xingjian/project4')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root = Path(_HPC_ROOT + '/xingjian/project4')
 sys.path[:0] = [str(root / "src/i3dgs"), str(root / "baseline/teammate")]
 from args import get_args
 from diff_gaussian_rasterization import GaussianRasterizationSettings, GaussianRasterizer

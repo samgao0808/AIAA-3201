@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Continue steps 4-6 in the already allocated single GPU after smoke passes.
 set -eo pipefail
-ROOT=/hpc/home/aiaa3201_001/aiaa3201_phase2
+ROOT=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase2
 source "$ROOT/runtime_env.sh"
 LABEL="${JH_JOBID:-${LSB_JOBID:-$(date +%Y%m%d_%H%M%S)}}"
 for GROUP in full sparse; do

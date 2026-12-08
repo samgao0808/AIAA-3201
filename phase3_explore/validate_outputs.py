@@ -1,8 +1,11 @@
 from pathlib import Path
 import json,math
+import os
 from PIL import Image
-root=Path('/hpc/home/aiaa3201_001/aiaa3201_phase3_explore_20261117')
-orig=Path('/hpc/home/aiaa3201_001/xingjian/project4')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root=Path(_HPC_ROOT + '/aiaa3201_phase3_explore_20261117')
+orig=Path(_HPC_ROOT + '/xingjian/project4')
 read=lambda p:json.loads(p.read_text())
 count=0; groups=[]
 for name in ('Re10k-1','Waymo-405841','Dl3dv-2','TnT-truck'):

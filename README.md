@@ -173,11 +173,36 @@ bash scripts/part3_truck_job.sh runs/part3_truck_base runs/part3_truck_geoquery
 Reports: `scripts/part1_report.py`, `scripts/part2_report.py`,
 `scripts/part3_geoquery_report.py`, `scripts/part3_geometry_check.py`.
 
-> **HPC paths.** The launchers in `phase3_explore/`, `phase3_geometry/`,
-> `phase3_recheck/`, `video_preview/` and `truck_protocol/` were run on the
-> course cluster and contain absolute paths such as
-> `/hpc/home/aiaa3201_001/...`. Edit these to your local layout before reuse;
-> the numerical protocols and seeds are unchanged.
+### Configurable paths
+
+All locations are configurable; defaults preserve the original behavior, and
+no number, seed or protocol depends on a path.
+
+- **Core scripts** (`scripts/`) resolve the repository root automatically as the
+  parent of `scripts/`. The shared environment `baseline/teammate/runtime_env.sh`
+  defaults to that root and can be overridden before sourcing:
+  `CV4_ROOT` (repo root), `CV4_BASE` (auxiliary env root), `CV4_ENV`
+  (`$CV4_ROOT/envs/i3dgs`), `CV4_COMPILER` (`$CV4_BASE/envs/gcc11`), and
+  `CV4_CUDA_MODULE` (default `cuda-11.8`; set empty to skip the module load on
+  machines without an environment-module system). When the pinned compiler
+  prefix is absent the system `gcc`/`g++` is used.
+- **Part 1** env/data overrides: `CV4_3DGS_ENV` / `CV4_ENV` (the `geometry_mm`
+  Python env, default `$CV4_PROJECT/envs/geometry_mm`) and `CV4_PROJECT4_ZIP`
+  (default `$CV4_PROJECT/data/Project4.zip`).
+- **Auxiliary launchers** (`phase1_trial/`, `phase2_helpers/`, `phase3_explore/`,
+  `phase3_geometry/`, `phase3_recheck/`, `video_preview/`, `truck_protocol/`)
+  were run on the course cluster. Their HPC home prefix is configurable via
+  `AIAA3201_HPC_ROOT` (default `/hpc/home/aiaa3201_001`); set it to your cluster
+  home, or edit the launcher to your local layout. The directory names inside
+  these launchers reflect the original HPC layout.
+- `baseline/teammate/smoke_driver.py` and `evaluate_run.py` are **templates**:
+  `scripts/part2_train.py` and `scripts/evaluate_existing.sh` rewrite their root
+  to the repository root (`CV4_ROOT`) at run time, so the Part 2 evaluation path
+  is portable as-is. Likewise `truck_protocol/scripts/geometry_prior.py` and
+  `eval_audited.py` keep the literal cluster root because
+  `truck_protocol/wsl_equivalent.sh` rewrites that literal into the staged
+  location during preflight; override `AIAA3201_HPC_ROOT` in the launcher
+  instead of editing these two files.
 
 ## 5. Results
 

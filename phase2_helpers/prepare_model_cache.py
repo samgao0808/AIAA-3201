@@ -3,7 +3,9 @@ import json
 import os
 from pathlib import Path
 
-root = Path('/hpc/home/aiaa3201_001/aiaa3201_phase2')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root = Path(_HPC_ROOT + '/aiaa3201_phase2')
 for item in json.loads((root / 'logs/model_manifest.json').read_text()):
     if 'revision' not in item:
         continue

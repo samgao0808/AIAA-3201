@@ -1,5 +1,6 @@
 """Training-only relative inverse-depth priors and cross-view-supported Gaussian insertion."""
 import argparse,json,sys
+import os
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -8,7 +9,9 @@ import torch
 import torch.nn.functional as F
 import anchor_reference as ref
 
-ORIG=Path('/hpc/home/aiaa3201_001/xingjian/project4')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+ORIG=Path(_HPC_ROOT + '/xingjian/project4')
 read=lambda p:json.loads(Path(p).read_text())
 
 def correlation_loss(prediction,target,mask):

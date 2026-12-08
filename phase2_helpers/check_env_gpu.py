@@ -14,7 +14,9 @@ import traceback
 import torch
 import cupy as cp
 
-ROOT = Path('/hpc/home/aiaa3201_001/aiaa3201_phase2')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+ROOT = Path(_HPC_ROOT + '/aiaa3201_phase2')
 SOURCE = ROOT / 'src/i3dgs'
 os.chdir(SOURCE)
 sys.path.insert(0, str(SOURCE))

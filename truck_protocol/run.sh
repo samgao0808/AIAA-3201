@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-proj=/hpc/home/aiaa3201_001/xingjian/project4
+proj=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/xingjian/project4
 run=$proj/runs/truck_geometry_20261125
 cd "$run"
 source "$proj/baseline/teammate/runtime_env.sh"

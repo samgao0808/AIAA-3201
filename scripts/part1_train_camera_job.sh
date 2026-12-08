@@ -2,7 +2,7 @@
 set -eo pipefail
 CV4_PROJECT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$CV4_PROJECT/baseline/teammate/runtime_env.sh"
-CV4_ENV=/hpc/home/aiaa3201_001/aiaa3201_phase1/envs/geometry_mm
+CV4_ENV=${CV4_ENV:-$CV4_PROJECT/envs/geometry_mm}
 export PYTHONPATH="$CV4_PROJECT/runs/deps/geometry-extra"
 export LD_LIBRARY_PATH="$CV4_ENV/lib:$LD_LIBRARY_PATH"
 export PYTHONDONTWRITEBYTECODE=1

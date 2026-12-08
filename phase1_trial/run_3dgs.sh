@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submit this script to a GPU compute node, not the login node.
 set -eo pipefail
-phase1_root=/hpc/home/aiaa3201_001/aiaa3201_phase1
+phase1_root=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase1
 phase1_bundle="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 phase1_env="$phase1_root/envs/geometry_mm"
 phase1_python="$phase1_env/bin/python"

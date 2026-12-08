@@ -1,9 +1,12 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 
-root = Path('/hpc/home/aiaa3201_001/aiaa3201_phase2')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root = Path(_HPC_ROOT + '/aiaa3201_phase2')
 data = root / 'data/re10k1'
 pool = (data / 'manifests/full.txt').read_text().splitlines()
 test = set((data / 'manifests/test.txt').read_text().splitlines())

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-project=/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_20261117
-orig=/hpc/home/aiaa3201_001/xingjian/project4
+project=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_geometry_20261117
+orig=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/xingjian/project4
 stage=${1:?pilot or final}
 run=$project/runs/${stage}_v1
 mkdir "$run"

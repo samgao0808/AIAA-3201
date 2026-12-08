@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run on the login node: download Python dependencies without compiling CUDA.
 set -euo pipefail
-phase1_root=/hpc/home/aiaa3201_001/aiaa3201_phase1
+phase1_root=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase1
 phase1_python="$phase1_root/envs/geometry_mm/bin/python"
 mkdir -p "$phase1_root/logs" "$phase1_root/runs"
 exec > >(tee -a "$phase1_root/logs/3dgs_setup.log") 2>&1

@@ -13,7 +13,9 @@ import torch
 from PIL import Image
 from plyfile import PlyData
 
-root = Path('/hpc/home/aiaa3201_001/aiaa3201_phase2')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root = Path(_HPC_ROOT + '/aiaa3201_phase2')
 os.chdir(root / 'src/i3dgs')
 sys.path.insert(0, str(root / 'src/i3dgs'))
 socket.setdefaulttimeout(20)

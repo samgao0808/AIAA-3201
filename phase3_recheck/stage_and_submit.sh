@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-root=/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_recheck_20261118
-prior=/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_20261117
+root=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_geometry_recheck_20261118
+prior=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase3_geometry_20261117
 cd "$root"
 mkdir -p logs runs
 if [[ -s submission.log || -e runs/v1 ]]; then

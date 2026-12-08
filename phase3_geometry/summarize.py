@@ -1,8 +1,11 @@
 from pathlib import Path
 import csv,json,math,shutil
+import os
 from PIL import Image,ImageOps,ImageDraw
-root=Path('/hpc/home/aiaa3201_001/aiaa3201_phase3_geometry_20261117')
-orig=Path('/hpc/home/aiaa3201_001/xingjian/project4')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root=Path(_HPC_ROOT + '/aiaa3201_phase3_geometry_20261117')
+orig=Path(_HPC_ROOT + '/xingjian/project4')
 out=root/'results'; out.mkdir(exist_ok=True)
 read=lambda p:json.loads(p.read_text())
 rows=[]; views=[]; comparisons=[]; seeds=[]; count=0

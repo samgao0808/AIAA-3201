@@ -1,10 +1,13 @@
 """Read-only monitor for the one authorized GPU job; exits when job finishes."""
 from datetime import datetime
+import os
 from pathlib import Path
 import subprocess
 import time
 
-root = Path('/hpc/home/aiaa3201_001/aiaa3201_phase2')
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+root = Path(_HPC_ROOT + '/aiaa3201_phase2')
 last = None
 heartbeat = 0
 while True:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT=/hpc/home/aiaa3201_001/aiaa3201_phase2
-BASE=/hpc/home/aiaa3201_001/aiaa3201_phase1
+ROOT=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase2
+BASE=${AIAA3201_HPC_ROOT:-/hpc/home/aiaa3201_001}/aiaa3201_phase1
 ENV="$ROOT/envs/i3dgs"
 mkdir -p "$ROOT/logs" "$ROOT/envs"
 exec > >(tee -a "$ROOT/logs/setup_env.log") 2>&1

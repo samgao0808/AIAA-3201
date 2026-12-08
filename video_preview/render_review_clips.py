@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,7 +10,9 @@ import sys
 import numpy as np
 from PIL import Image
 
-HOME = Path("/hpc/home/aiaa3201_001")
+# Configurable HPC home root (AIAA3201_HPC_ROOT); defaults to the original cluster path.
+_HPC_ROOT = os.environ.get('AIAA3201_HPC_ROOT', '/hpc/home/aiaa3201_001')
+HOME = Path(_HPC_ROOT + "")
 PROJECT = HOME / "xingjian/project4"
 GEOMETRY = HOME / "aiaa3201_phase3_geometry_20261117"
 ENCODER = next(
