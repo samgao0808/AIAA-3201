@@ -1,0 +1,22 @@
+# Third-party source trees fetched by upstream/setup_upstream.sh
+/src/
+
+# Conda / micromamba environments (created locally, not distributed)
+/envs/
+
+# Experiment run directories, outputs and scheduler logs
+/runs/
+/logs/
+/output/
+
+# Downloaded model weights and runtime caches
+/models/
+/cache/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

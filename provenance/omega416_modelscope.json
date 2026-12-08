@@ -1,0 +1,12 @@
+{
+  "source": "ModelScope public mirror; publisher identity and byte identity to the gated HF file are unverified",
+  "metadata_url": "https://www.modelscope.cn/api/v1/models/facebook/VGGT-Omega/repo/files?Revision=master&Recursive=true",
+  "download_url": "https://www.modelscope.cn/models/facebook/VGGT-Omega/resolve/master/vggt_omega_1b_416_reproduce.pt",
+  "file": "vggt_omega_1b_416_reproduce.pt",
+  "size_bytes": 4576703488,
+  "sha256": "e900833330eb0e570e10543e6108d0dd704fa7c8dbc32738a645987875298896",
+  "mirror_file_revision": "40b83ae0801ec4f55144a23cc85fda35c1915881",
+  "license": "FAIR Noncommercial Research License",
+  "license_sha256": "27696e51930daf5d24222e2d9d65339f529153e853de0e2eb457133a1a6f5239",
+  "upstream_code_revision": "48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6"
+}

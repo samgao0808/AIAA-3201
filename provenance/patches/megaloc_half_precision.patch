@@ -1,0 +1,15 @@
+diff --git a/megaloc_model.py b/megaloc_model.py
+index 3559bc2..c7fa7d3 100644
+--- a/megaloc_model.py
++++ b/megaloc_model.py
+@@ -140,7 +140,9 @@ class FeatureAggregator(nn.Module):
+ 
+         p = get_matching_probs(p, self.dust_bin, 3)
+         p = torch.exp(p)
+-        p = p[:, :-1, :]
++        # i3dgs uses FP16 features; the transport solver promotes p to FP32.
++        # einsum requires matching dtypes, while FP32 callers stay unchanged.
++        p = p[:, :-1, :].to(f.dtype)
+ 
+         f = torch.cat(
+             [

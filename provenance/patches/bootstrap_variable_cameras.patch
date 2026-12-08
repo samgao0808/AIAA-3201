@@ -1,0 +1,41 @@
+diff --git a/poses/pose_initializer.py b/poses/pose_initializer.py
+index 900bca0..6c01858 100644
+--- a/poses/pose_initializer.py
++++ b/poses/pose_initializer.py
+@@ -142,6 +142,10 @@ class PoseInitializer:
+ 
+             selected_mask = self._bp_sel_mask[:n_total].zero_()
+             selected_mask[selected_indices] = True
++            # Shelf fallback can bootstrap fewer cameras than the configured
++            # maximum, increasing the number of point slots per camera.
++            if self._bp_aligned.numel() < npts_per_cam:
++                self._bp_aligned = torch.arange(npts_per_cam, device=uvs.device)
+             aligned_ids = self._bp_aligned[:npts_per_cam]
+             all_aligned_ids = self._bp_all_aligned[:n_total].zero_()
+             all_aligned_ids[selected_indices] = aligned_ids
+@@ -242,9 +246,24 @@ class PoseInitializer:
+             xyz_init[mask] = xyz
+ 
+         ## Run miniBA, estimating 3D points, camera focal and poses
++        # The captured BA graph has the configured maximum camera dimension.
++        # Pad a smaller shelf bootstrap with fixed, unobserved camera slots.
++        capacity = self.miniba_bootstrap.n_cams
++        fixed_masks = None
++        if n_cams < capacity:
++            padded_Rts = torch.eye(4, device=Rts_init.device)[None].repeat(capacity, 1, 1)
++            padded_Rts[:n_cams] = Rts_init
++            padded_uvs = torch.full((npts, capacity, 2), -1.0, device=uvs.device)
++            padded_uvs[:, :n_cams] = uvs
++            padded_indices = torch.full((npts, capacity), -1, dtype=torch.int32, device=uvs.device)
++            padded_indices[:, :n_cams] = cam_indices
++            fixed_masks = torch.zeros(self.miniba_bootstrap.iters, capacity, dtype=torch.bool, device=uvs.device)
++            fixed_masks[:, n_cams:] = True
++            Rts_init, uvs, cam_indices = padded_Rts, padded_uvs, padded_indices
+         Rts, f, xyz, r, r_init, mask, eff_iters = self.miniba_bootstrap(
+-            Rts_init, f_init, xyz_init, self.centre, uvs, cam_indices,
++            Rts_init, f_init, xyz_init, self.centre, uvs, cam_indices, fixed_masks,
+         )
++        Rts = Rts[:n_cams]
+         final_residual = (r * mask).abs().sum() / mask.sum()
+ 
+         self.f = f

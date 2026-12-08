@@ -1,0 +1,7 @@
+{
+  "gaussian-splatting": "54c035f7834b564019656c3e3fcc3646292f727d",
+  "diff-gaussian-rasterization": "9c5c2028f6fbee2be239bc4c9421ff894fe4fbe0",
+  "simple-knn": "86710c2d4b46680c02301765dd79e465819c8f19",
+  "fused-ssim": "1272e21a282342e89537159e4bad508b19b34157",
+  "glm": "5c46b9c07008ae65cb81ab79cd677ecc1934b903"
+}

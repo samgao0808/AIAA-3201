@@ -1,0 +1,64 @@
+{
+  "title": "From Photos to 3D Scenes",
+  "subtitle": "Initialization and sparse-view reconstruction",
+  "authors": "Xingjian LI  ·  Xiangnan GAO",
+  "voice": "en-US-AriaNeural",
+  "language": "en",
+  "duration_seconds": 240,
+  "scenes": [
+    {
+      "id": "question",
+      "duration": 20,
+      "title": "Can a few photos become a 3D scene?",
+      "narration": "Our project asks how photographs can become a three dimensional scene that we can view from new positions. We are Xingjian Li and Xiangnan Gao. In this progress report, we study two questions: which initialization gives a better starting point, and what happens when we keep far fewer photographs?"
+    },
+    {
+      "id": "pipeline",
+      "duration": 28,
+      "title": "First locate the cameras. Then build the scene.",
+      "narration": "First, estimate the cameras and initial geometry. Colmap does this by matching features across photographs. V G G T and Omega use trained networks. Each method then feeds the same Gaussian splatting system, which optimizes colored, semi transparent ellipsoids to match the images. D A three Base adds a smaller model comparison."
+    },
+    {
+      "id": "protocol",
+      "duration": 25,
+      "title": "A controlled comparison on three scenes",
+      "narration": "We use three required scenes: an indoor room, a Waymo street, and an outdoor garden. Each method gets sixty four training images and two thousand optimization steps. Training and test content are separate. Reference test cameras specify evaluation viewpoints, not training inputs. Our three image metrics measure pixel accuracy, structural similarity, and perceptual distance."
+    },
+    {
+      "id": "indoor",
+      "duration": 35,
+      "title": "Omega makes a clear difference indoors",
+      "narration": "The indoor comparison shows the clearest improvement. Omega reaches eighteen point four six decibels, compared with thirteen point nine zero for Colmap and ten point seven seven for ordinary V G G T. It improves all three image metrics against both methods on every one of the thirty five test views. In these matched views, the room shape and furniture align more closely with the reference. Omega also estimates more accurate camera positions and orientations in this scene."
+    },
+    {
+      "id": "across_scenes",
+      "duration": 32,
+      "title": "The best method still depends on the scene",
+      "narration": "The outdoor scenes give a different picture. In the garden, Omega improves ordinary V G G T by six point three six decibels, but Colmap remains best on all three average metrics. On Waymo, Colmap leads pixel accuracy, V G G T leads structural similarity, and Omega has the lowest perceptual distance. That perceptual advantage over Colmap is small. Average scores and individual views both matter."
+    },
+    {
+      "id": "resources",
+      "duration": 24,
+      "title": "Quality and resource cost are separate choices",
+      "narration": "Omega needs about nine point one gibibytes of allocated GPU memory. D A three Base uses three point four to four point eight, with lower quality here. Input resizing differs by model: Omega processes more pixels on Waymo. Each Omega job computed for about one minute, but waited eleven to thirteen minutes for a GPU."
+    },
+    {
+      "id": "sparse",
+      "duration": 30,
+      "title": "Part 2: fewer observations, lower average quality",
+      "narration": "Part two uses eye three D G S without supplied camera poses. For each scene, we compare full and sparse inputs using the same configuration and test views. Sparse frames follow the required intervals, with test content excluded. Full inputs achieve better average quality in all three scenes. The pixel accuracy gap is small indoors, moderate on Waymo, and about two decibels in the garden."
+    },
+    {
+      "id": "failure",
+      "duration": 25,
+      "title": "Input count is only part of the story",
+      "narration": "Why is the indoor improvement small? The full run receives one hundred forty two images, but exports only six keyframes and initializes at the sequence end. The sparse run exports four. Both struggle at early viewpoints. Effective view coverage and initialization timing may therefore matter alongside input count. This is a lead for further experiments."
+    },
+    {
+      "id": "next",
+      "duration": 21,
+      "title": "Next: test a generation–reconstruction loop",
+      "narration": "Next, we will select poorly covered views, generate or restore observations, and reconstruct again for at least two rounds. Each round will use the same untouched test set and geometric consistency checks. We have completed twelve initialization runs and six full versus sparse runs. Thank you."
+    }
+  ]
+}

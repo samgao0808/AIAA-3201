@@ -1,0 +1,57 @@
+{
+  "frozen_at": "2026-11-14T16:45:36+08:00",
+  "scheduler_job_pending_at_freeze": 29553,
+  "scene": "Re10k-1",
+  "input_count": 142,
+  "test_count": 35,
+  "input_image_size": [
+    256,
+    256
+  ],
+  "input_file_sha256": {
+    "runs/part2_Re10k-1_split_v1/split.json": "02f91e41c07fc7a075469ce8f7ff87ab6d38e93dcd8a3655165b71a149ea0a35",
+    "runs/part2_Re10k-1_split_v1/cameras.json": "cba2755c17f5cbffd8cf51684ebaa64b513a8fcd0c057446dfb2e4a11b4afe75",
+    "runs/part2_Re10k-1_full_v3/arguments.json": "a608e4ac2d8db757f0b493d3806903a14dbc0b7f7c74b78fcc0841196108fa3c",
+    "runs/part2_Re10k-1_full_v3/heldout.json": "ab666f835372caf7e400d276dd5d6cb4804b2a4fa12e54db248015f20b104fde",
+    "runs/part2_Re10k-1_full_v3/metadata.json": "c0c6c886637ccdb577ad75ad5ab50a3d140c2632113b87efe0474a6bee85eeda",
+    "src/source_manifest.json": "b55910e515ce06f1598e0effe51639a52112b9d216db1b1347684134108e3ea9"
+  },
+  "seed": 0,
+  "A": {
+    "run": "runs/part2_Re10k-1_full_v3",
+    "job": 28612,
+    "updates": 30,
+    "min_displacement_px": 25
+  },
+  "B": {
+    "min_displacement_rule": "max(25px, 0.02*image_diagonal)",
+    "expected_native_updates": 30,
+    "total_updates": 2000
+  },
+  "C": {
+    "min_displacement_rule": "0.02*image_diagonal",
+    "native_updates": "observed",
+    "total_updates": 2000
+  },
+  "native_steps_per_block": 30,
+  "continuation": "Same live scene, sparse Gaussian Adam, keyframe optimizers, RNG, sampling weights and last sampled id. Native Gaussian, pose and exposure updates, with original per-keyframe pose flags. No registration, insertion, pruning or topology changes.",
+  "evaluation": "Reuse existing frozen Sim(3) protocol and original A metrics. Independent checkpoint reloads. Both continuations end before reading their holdout scores.",
+  "contrasts": {
+    "B_native_minus_A": "reproduction",
+    "B_2000_minus_B_native": "additional native updates at fixed B keyframe set and topology, allowing native pose refinement",
+    "C_2000_minus_C_native": "additional native updates at fixed C keyframe set and topology, allowing native pose refinement",
+    "C_2000_minus_B_2000": "total matched-update effect of changing the threshold"
+  },
+  "fixed_views": {
+    "first": "00000.png",
+    "middle": "00136.png",
+    "last": "00272.png",
+    "prior_A_lowest_psnr": "00000.png",
+    "historical_indoor_failure": "00272.png"
+  },
+  "amendment_before_execution": {
+    "timestamp": "2026-11-14T16:46:36+08:00",
+    "reason": "Keep the original pose update rule during continuation. Keyframe identities and topology are fixed. No holdout scores from B or C were available.",
+    "previous_plan": "Same live scene, sparse Gaussian Adam, exposure optimizer, RNG, sampling weights and last sampled id. Freeze keyframe poses. No registration, insertion, pruning or topology changes."
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "registered_before_first_pilot": "2026-11-14T18:40:24+08:00",
+  "status": "frozen for final evaluation",
+  "method": "GeoQuery at pinned upstream commit 8439c4ffdf87783c9dbc29329c72df77ab13e01d",
+  "sparse_inputs": {
+    "Re10k-1": 7,
+    "Waymo-405841": 20,
+    "Dl3dv-2": 11
+  },
+  "baseline": "native sparse i3dgs continued within one process to 2000 actual Gaussian updates",
+  "arms": {
+    "control": "registered real views only",
+    "direct": "real anchors plus uniformly weighted generated frames",
+    "weighted": "same schedule with geometry and photometric confidence weighting"
+  },
+  "updates_per_round": 500,
+  "rounds": 2,
+  "round_seeds": [
+    1001,
+    1002
+  ],
+  "source_views": "registered original sparse training views only; neighbouring pairs in temporal input order",
+  "target_views": "one midpoint per consecutive registered pair, camera centre midpoint and Slerp rotation",
+  "ref_selection": "the member of the adjacent pair with more agreeing reprojected depths, ties go to the earlier view",
+  "pose_convention": "OpenCV world-to-camera in i3dgs metadata inverted to camera-to-world; one common focal; pixel-centred K",
+  "work_image_sizes": {
+    "Re10k-1": [
+      256,
+      256
+    ],
+    "Waymo-405841": [
+      384,
+      256
+    ],
+    "Dl3dv-2": [
+      256,
+      256
+    ]
+  },
+  "inference": {
+    "batch": 1,
+    "views_per_sample": 2,
+    "max_one_sample_at_a_time": true,
+    "timestep": 199,
+    "window": 3,
+    "low_res_only": true,
+    "prompt": "remove degradation",
+    "upstream_diffusion_dtype": "float32",
+    "public_sd_turbo_assets": "official fp16 safetensors converted to float32 on load",
+    "geoquery_checkpoint_storage_dtype": "bfloat16 (810 supplied tensors); copied into float32 module parameters before forward"
+  },
+  "depth": "camera Z approximated by alpha divided by rasterized accumulated inverse Z; zero below alpha threshold",
+  "alpha_min": 0.75,
+  "relative_depth_tolerance": 0.12,
+  "mean_abs_rgb_conflict_threshold": 0.22,
+  "unknown_pixel_weight": 0.15,
+  "pseudo_loss_weight": 0.3,
+  "pseudo_steps_per_10": [
+    4,
+    7,
+    10
+  ],
+  "reconstruction": "i3dgs renderer and sparse Gaussian Adam, restart moments from exported checkpoint each round for all branches; fixed cameras and topology; Gaussians may move but no insertion or pruning",
+  "evaluation": "original fixed Part 2 holdout RGB and Sim(3) reference cameras isolated from all virtual view generation, updates and pilot checks",
+  "pilot": "Re10k-1 weighted only, 20 updates per round, re-render round 2 outputs on same virtual cameras; no evaluation imports or heldout score",
+  "development": "up to 3 diagnosed training-side fixes; preserve failures and no holdout-driven decisions",
+  "initial_scheduler_jobs": {
+    "sparse_baseline": 29578,
+    "geoquery_training_side_pilot": 29586
+  },
+  "extra_scene_plan_after_required_scenes": {
+    "name": "Tanks and Temples truck",
+    "source": "https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip",
+    "source_size_bytes": 682628995,
+    "test_rule": "Lexicographic filenames, every eighth from zero",
+    "proposed_sparse_rgb": [
+      "000002.jpg",
+      "000032.jpg",
+      "000063.jpg",
+      "000095.jpg",
+      "000126.jpg",
+      "000157.jpg",
+      "000189.jpg",
+      "000220.jpg",
+      "000251.jpg"
+    ],
+    "preprocessing": "Verify file indices and decoded RGB disjointness. Labeled cameras are for final Sim(3) and scoring only. Preserve aspect and choose dimensions divisible by eight."
+  },
+  "confidence_classes": {
+    "depth_conflict": "reject valid reprojection clearly in front of reference depth",
+    "occluded": "zero weight when all observed support is occluded; separate from unknown",
+    "unknown": "no usable projected target/reference depth; weight 0.15",
+    "color_conflict": "reject when any depth-agreeing reference exceeds RGB threshold"
+  },
+  "pre_pilot_review_amendment": {
+    "timestamp": "2026-11-14T18:52:07+08:00",
+    "change": "Separate occluded and contradicted depth from unknown before assigning confidence. Internal source review, no scene or holdout outcomes used."
+  },
+  "development_log": [
+    {
+      "job": 29586,
+      "status": "exit before scene generation",
+      "reason": "GPU synthetic correspondence check applied tolerance for exact projection to upstream softsplat normalization.",
+      "revision": "0.05-pixel allowance follows the upstream exp(-10)/(exp(-10)+1e-7) numerical bias. Report measured values and retain all training/evaluation parameters.",
+      "retry_job": 29611
+    }
+  ],
+  "frozen_at": "2026-11-14T21:01:32+08:00",
+  "frozen_reason": "Two training-only rounds completed. Inference, geometry, masks and updated renders validated with no original holdout reads. Fixed-topology experiment retained because pilot midpoints did not have alpha holes to justify adding points.",
+  "pilot_evidence": {
+    "job": 29611,
+    "success": true,
+    "file": "results/part3_geoquery_pilot_20261114/pilot_verification.json",
+    "sha256": "13cca753636ef55e298bb759d3bce981c3a3c60841626262047c12f7684190bf",
+    "predictions_per_round": 3,
+    "allocated_gib": 5.696296691894531,
+    "reserved_gib": 6.216796875,
+    "holdout_evaluation": false,
+    "synthetic_identity_error_px": 0.015385150909423828,
+    "synthetic_shift_error_px": 0.017582416534423828
+  },
+  "split_sha256": {
+    "Re10k-1": "02f91e41c07fc7a075469ce8f7ff87ab6d38e93dcd8a3655165b71a149ea0a35",
+    "Waymo-405841": "92395549c92dbeefa4caf55cb9601a51560ba410cc7e49292d410780b510f484",
+    "Dl3dv-2": "08c0b188f11743b00d5a040b4c83d2e42c6f0f5745fe977913b429af497a365e",
+    "TnT-truck": "6e5b1b1e0dd38a1d097f06edb3588e096b9aa60b5950b8af9a5109971cd7c36c"
+  },
+  "reference_camera_sha256": {
+    "Re10k-1": "cba2755c17f5cbffd8cf51684ebaa64b513a8fcd0c057446dfb2e4a11b4afe75",
+    "Waymo-405841": "320d3669efe2a35a0c0402e43678e4fd5ab25f621843f3c22c423501576f1afa",
+    "Dl3dv-2": "aeff8ecf3361ad83acb922d1638a95d34731206d3065fe312baa782eb7d63bcd",
+    "TnT-truck": "c6a3dcffa61a5aa17af494c198f43d10b91b7d93b02e183bc54832e315d1a53d"
+  },
+  "budget_note": "Equal total Gaussian steps, 500 per round. 500 real draws for control; 350 real + 150 synthetic for both fusion branches. Generation overhead measured independently.",
+  "oom_policy": "One retry with equivalent attention/VAE slicing within the same GPU allocation, retaining precision, inputs and seed."
+}
