@@ -21,10 +21,11 @@ visualization scripts.
   regularization, and insertion of Gaussians supported by another real view, on
   the three required scenes plus a Truck extension.
 
-> This is a clean, self-contained code release. Third-party source trees,
-> conda environments, model weights, datasets and run outputs are **not**
-> committed; they are fetched/created locally by the scripts below and are
-> listed in `.gitignore`.
+The figures in [Results](#5-results) can be inspected directly on GitHub.
+Running the experiments requires the course data, the Linux/CUDA
+environments, model weights and prepared inputs described below. The release
+includes the experiment code and protocol records. Some launchers also
+require artifacts from the original HPC layout.
 
 ## Repository layout
 
@@ -73,6 +74,13 @@ Pinned commits are recorded in `provenance/upstream_versions.json`,
 `scripts/part1_feedforward.py` verifies the checked-out revision of `src/vggt`
 and `src/vggt-omega` before running.
 
+This script fetches and patches source trees. Prepare the Python/CUDA
+environments separately. Part 1 Gaussian optimization also expects
+`envs/geometry_mm` (or `CV4_3DGS_ENV`). Part 2/3's i3dgs launcher expects
+the staged model caches and `src/source_manifest.json` from the HPC setup.
+See [the cluster layout notes](#configurable-paths) before using the older
+environment helpers on another machine.
+
 ## 2. Model weights
 
 Weights are downloaded and SHA256-verified by the helper scripts; none are
@@ -101,73 +109,144 @@ Waymo-405841 road, Dl3dv-2 garden); Truck comes from Tanks and Temples
 (`tandt_db.zip`). Splits freeze held-out test frames and sample sparse training
 frames on the original frame numbering.
 
-```bash
-# Phase 2 Re10k-1 full/sparse/test split (stdlib + Pillow only, no GPU).
-python phase2_helpers/prepare_re10k_phase2.py <Project4.zip> <split.json> <out_dir>
-python phase2_helpers/check_reference_convention.py <out_dir>
+Run the examples from the repository root in Bash. Place the original course
+archive at `data/Project4.zip`, or set `CV4_PROJECT4_ZIP` to its absolute
+path. Use new output directory names when repeating a preparation or run.
 
-# Part 1 / Part 2 / Truck splits.
-python scripts/part1_re10k_split.py ...
-bash   scripts/part1_outdoor_job.sh <Project4.zip> ...
-python scripts/part2_re10k_split.py ...
-python scripts/part3_truck_split.py ...
+```bash
+repo_root="$(pwd)"
+run_root="$repo_root/runs"
+course_archive="${CV4_PROJECT4_ZIP:-$repo_root/data/Project4.zip}"
+mkdir -p "$run_root/deps"
+
+# Outdoor splits. The wrapper takes the scene and output path; the archive
+# path is passed in CV4_PROJECT4_ZIP.
+for scene in Waymo-405841 Dl3dv-2; do
+  CV4_PROJECT4_ZIP="$course_archive" bash scripts/part1_outdoor_job.sh \
+    "$scene" "$run_root/part1_${scene}_64_v2"
+  CV4_PROJECT4_ZIP="$course_archive" bash scripts/part1_outdoor_job.sh \
+    "$scene" "$run_root/part2_${scene}_split_v1" --part2
+done
 ```
 
-Frozen split/protocol hashes live in `provenance/` and `truck_protocol/`.
+For Re10k-1, the indoor helper checks the original 35 held-out frame names
+against the early inspection split. The first command reconstructs that
+inspection list from the course frame numbering. The final Part 1 and
+Part 2 scripts then remove RGB duplicates and create their own splits.
+
+```bash
+phase1_split="$run_root/re10k_inspection_split.json"
+python - "$phase1_split" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+frames = [f"{i:05d}.png" for i in range(279)]
+holdout = frames[::8]
+eligible = [name for i, name in enumerate(frames) if i % 8 != 0]
+training = [eligible[round(i * (len(eligible) - 1) / 63)] for i in range(64)]
+with Path(sys.argv[1]).open("x", encoding="utf-8") as stream:
+    json.dump({"train_images": training, "test_images": holdout}, stream)
+PY
+
+indoor_source="$run_root/re10k_prepared"
+python phase2_helpers/prepare_re10k_phase2.py \
+  "$course_archive" "$phase1_split" "$indoor_source"
+python scripts/part1_re10k_split.py "$indoor_source" "$run_root/part1_re10k64_v2" --count 64
+python scripts/part2_re10k_split.py "$indoor_source" "$run_root/part2_Re10k-1_split_v1"
+```
+
+For Truck, pass the extracted scene directory (containing `images/` and
+`sparse/0/`) and the new output directory `runs/part2_TnT-truck_split_v1`
+to `scripts/part3_truck_split.py`. Frozen protocol hashes live in
+`provenance/` and `truck_protocol/`.
 
 ## 4. Running the experiments
 
-All run directories must be created under `<root>/runs/`. The commands below
-assume the environment and weights are ready. On the HPC these were submitted
-with `jsub` to the GPU queue; the `bash scripts/...` invocations are the actual
-entry points and can be run directly on a GPU machine.
+The examples use `run_root="$PWD/runs"` from the repository root. The
+launchers that validate output paths require absolute paths inside this
+directory. Create the parent `runs/` directory before launching and let each
+script create its own run directory. The examples assume the splits,
+environments and weights are ready, including the LPIPS trunk at
+`runs/deps/vgg16_features.pt` for scored runs. Use a GPU compute node for
+reconstruction and scoring (`jsub` on the course HPC).
 
 ### Part 1 — four initializers, 64 views
 
 ```bash
-split=runs/part1_re10k64_v2
-colmap=runs/part1_re10k64_colmap_repro
+run_root="$PWD/runs"
+split="$run_root/part1_re10k64_v2"
+colmap="$run_root/part1_re10k64_colmap_repro"
 
 # Classical COLMAP initialization, then the shared 2,000-update optimization.
 bash scripts/part1_colmap_job.sh "$split" "$colmap"
-bash scripts/part1_3dgs_job.sh "$colmap" "$split" runs/part1_re10k64_colmap_3dgs
+bash scripts/part1_3dgs_job.sh "$colmap" "$split" "$run_root/part1_re10k64_colmap_3dgs_repro"
 
 # Feed-forward initializer (vggt | vggt-omega | da3-base).
-bash scripts/verify_public_vggt.sh runs/deps/vggt-1b.pt
-bash scripts/part1_feedforward_job.sh vggt runs/deps/vggt-1b.pt \
-  "$split" runs/part1_re10k64_vggt runs/part1_re10k64_vggt_3dgs 420
+bash scripts/verify_public_vggt.sh "$run_root/deps/vggt-1b.pt"
+bash scripts/part1_feedforward_job.sh vggt "$run_root/deps/vggt-1b.pt" \
+  "$split" "$run_root/part1_re10k64_vggt_repro" "$run_root/part1_re10k64_vggt_3dgs_repro" 420
 
-# VGGT-Ω 416 reproduce weights (per-scene tag), then the four-method report.
+# VGGT-Ω 416 reproduce weights and one scene. Choose a fresh tag for a rerun.
 bash scripts/download_omega416.sh
-bash scripts/run_omega416.sh Re10k-1 v1
-bash scripts/report_omega416.sh <results_dir> <indoor_tag> <waymo_tag> <dl3dv_tag>
+bash scripts/run_omega416.sh Re10k-1 repro
 ```
+
+For a custom set of scored runs, call `scripts/part1_report.py` with a new
+result directory followed by the run directories to summarize.
+`scripts/report_omega416.sh` is the historical four-method wrapper and
+expects all 12 scored runs under its recorded names.
 
 ### Part 2 — unposed streaming reconstruction
 
 ```bash
-# <split> <full|sparse> <new run dir under runs/>
-bash scripts/part2_job.sh runs/part2_Re10k-1_split_v1 sparse runs/part2_re10k_sparse
-# Fixed-budget arm and evaluation are handled inside the job; see also
-# scripts/part2_re10k_budget_job.sh and scripts/part2_eval_job.sh.
+run_root="$PWD/runs"
+split="$run_root/part2_Re10k-1_split_v1"
+for mode in full sparse; do
+  bash scripts/part2_job.sh "$split" "$mode" "$run_root/part2_re10k_${mode}_repro"
+done
 ```
+
+The launcher scores the standard full and sparse runs. The separate indoor
+equal-budget diagnostic uses `scripts/part2_re10k_budget_job.sh`.
 
 ### Part 3 — generated evidence and cross-view insertion
 
+The fixed-topology GeoQuery runner expects the staged checkpoint,
+SD-Turbo files and GeoQuery source under `runs/deps/geoquery/`. The paper
+run uses `frozen`, which checks `split.json` and `cameras.json` against
+the hashes in [the frozen protocol](provenance/part3_geoquery_frozen.json).
+Use the original manifests for this mode. The split generators record
+absolute source paths, so regenerating a manifest on a different machine may
+change its hash even if the frame lists match. For a smoke run with a freshly
+prepared split, use `pilot` and a fresh output directory.
+
 ```bash
-# Sparse base (2,000 updates) for a scene.
-bash scripts/part3_sparse_base_job.sh Re10k-1 runs/part3_re10k_base none
+run_root="$PWD/runs"
+base="$run_root/part3_re10k_base_repro"
+bash scripts/part3_sparse_base_job.sh Re10k-1 "$base" none
 
-# Two-round GeoQuery restoration + scene updates (pilot | frozen).
-bash scripts/part3_geoquery_job.sh Re10k-1 runs/part3_re10k_base/sparse/continued \
-  runs/part3_re10k_geoquery frozen
+# With the original frozen split files in runs/part2_Re10k-1_split_v1:
+bash scripts/part3_geoquery_job.sh Re10k-1 "$base/sparse/continued" \
+  "$run_root/part3_re10k_geoquery_repro" frozen
+```
 
-# Depth-prior / insertion experiment and multi-seed recheck.
-bash phase3_geometry/run_geometry.sh        # see PLAN notes in the paper
+The Truck wrapper takes two new absolute paths inside `runs/`. It also
+checks for the scored outputs of the three required scenes under
+`runs/part3_<scene>_final_20261114/`, so it expects the original run layout.
+
+#### Course HPC extension launchers
+
+With the auxiliary directories, environments and prior checkpoints staged
+as described below, run the insertion experiment before the multi-seed
+recheck. Set `AIAA3201_HPC_ROOT` to the parent of the staged directories
+if it differs from the course default. The recheck reads the Garden
+priors and first seed pair from the completed geometry run
+(`aiaa3201_phase3_geometry_20261117/runs/final_v1/`).
+
+```bash
+bash phase3_geometry/run_geometry.sh final
 bash phase3_recheck/launch.sh
-
-# Truck extension (requires the three required scenes' outputs first).
-bash scripts/part3_truck_job.sh runs/part3_truck_base runs/part3_truck_geoquery
 ```
 
 Reports: `scripts/part1_report.py`, `scripts/part2_report.py`,
@@ -175,8 +254,8 @@ Reports: `scripts/part1_report.py`, `scripts/part2_report.py`,
 
 ### Configurable paths
 
-All locations are configurable; defaults preserve the original behavior, and
-no number, seed or protocol depends on a path.
+The core scripts resolve their checkout automatically. The historical
+launchers and frozen protocols have the additional layout requirements below.
 
 - **Core scripts** (`scripts/`) resolve the repository root automatically as the
   parent of `scripts/`. The shared environment `baseline/teammate/runtime_env.sh`
@@ -186,7 +265,7 @@ no number, seed or protocol depends on a path.
   `CV4_CUDA_MODULE` (default `cuda-11.8`; set empty to skip the module load on
   machines without an environment-module system). When the pinned compiler
   prefix is absent the system `gcc`/`g++` is used.
-- **Part 1** env/data overrides: `CV4_3DGS_ENV` / `CV4_ENV` (the `geometry_mm`
+- **Part 1** env/data overrides: `CV4_3DGS_ENV` (the `geometry_mm`
   Python env, default `$CV4_PROJECT/envs/geometry_mm`) and `CV4_PROJECT4_ZIP`
   (default `$CV4_PROJECT/data/Project4.zip`).
 - **Auxiliary launchers** (`phase1_trial/`, `phase2_helpers/`, `phase3_explore/`,
